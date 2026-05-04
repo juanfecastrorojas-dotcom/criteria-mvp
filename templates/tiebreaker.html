@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Desempate - CRITERIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="hero-container">
+
+        <div class="hero-card">
+
+            <div class="brand-badge">
+                CRITERIA
+            </div>
+
+            <h1>Resultado muy cercano</h1>
+
+            <p class="hero-text">
+                Tus dos mayores afinidades están muy cerca. Para precisar mejor el resultado,
+                necesitamos saber qué prioridad pesa más para ti cuando hay tensión entre decisiones.
+            </p>
+
+            <div class="top-two-card">
+                <h2>Candidatos más cercanos</h2>
+
+                <div class="top-two-grid">
+                    <div>
+                        <strong>{{ top_candidate.name }}</strong>
+                        <span>{{ top_candidate.affinity }}%</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ second_candidate.name }}</strong>
+                        <span>{{ second_candidate.affinity }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <form action="/resolve_tiebreaker" method="POST" class="start-form">
+
+                <h2>Cuando hay una decisión difícil, ¿qué debería pesar más?</h2>
+
+                <button type="submit" name="priority" value="social" class="choice-button">
+                    Justicia social, derechos y reducción de desigualdad
+                </button>
+
+                <button type="submit" name="priority" value="security" class="choice-button">
+                    Seguridad, orden institucional y crecimiento económico
+                </button>
+
+                <button type="submit" name="priority" value="technical" class="choice-button">
+                    Evidencia técnica, sostenibilidad fiscal y gradualidad
+                </button>
+
+            </form>
+
+            <p class="mini-note">
+                Esta pregunta no reemplaza tus respuestas anteriores. Solo ayuda a resolver una afinidad muy cerrada.
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

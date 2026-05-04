@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulación - CRITERIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Simulación de decisiones públicas</h1>
+
+        <p class="subtitle">
+            Responde cada escenario según la decisión que tú tomarías.
+        </p>
+
+        <p>
+            No estás respondiendo una encuesta de opinión tradicional. 
+            Estás tomando decisiones frente a situaciones públicas concretas.
+        </p>
+
+        <form action="/results" method="POST">
+
+            {% for question in questions %}
+                <div class="card">
+
+                    <h2>{{ loop.index }}. {{ question.title }}</h2>
+
+                    <p class="question-text">
+                        {{ question.text }}
+                    </p>
+
+                    <p class="context">
+                        <strong>Contexto:</strong> {{ question.context }}
+                    </p>
+
+                    <div class="options-group">
+                        {% for key, option in question.options.items() %}
+                            <label class="option">
+                                <input type="radio" name="{{ question.id }}" value="{{ key }}" required>
+
+                                <span class="option-title">
+                                    {{ option.text }}
+                                </span>
+
+                                <span class="option-meaning">
+                                    {{ option.meaning }}
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <p class="source">
+                        <strong>Fuente / referencia:</strong> {{ question.source }}
+                    </p>
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button">
+                Calcular afinidad
+            </button>
+
+        </form>
+    </div>
+
+</body>
+</html>

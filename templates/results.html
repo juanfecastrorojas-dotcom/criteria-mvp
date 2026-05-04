@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultados - CRITERIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<div class="bot-floating" onclick="nextMessage()">
+
+    <div class="bot-tooltip" id="botMessage">
+        {{ bot_message if bot_message else "CRITERIA fue creada para ayudarte a tomar decisiones públicas con más información, menos ruido político y mayor criterio." }}
+    </div>
+
+    <img 
+        src="{{ url_for('static', filename='criteria_avatar.png') }}" 
+        alt="Avatar Criteria" 
+        class="criteria-avatar"
+    >
+
+</div>
+
+<script>
+const messages = [
+    "CRITERIA fue creada para ayudarte a tomar decisiones públicas con más información y menos ruido político.",
+    "No estás respondiendo una encuesta: estás tomando decisiones frente a dilemas públicos.",
+    "La afinidad real se mide mejor con decisiones que con discursos.",
+    "Un candidato no debe evaluarse solo por lo que promete, sino por lo que ha hecho o priorizado.",
+    "La transparencia no elimina el debate, pero mejora la calidad de la decisión."
+];
+
+function nextMessage() {
+    const random = Math.floor(Math.random() * messages.length);
+    document.getElementById("botMessage").innerText = messages[random];
+}
+</script>
+<body>
+
+    <div class="app-shell">
+
+        <div class="top-bar">
+            <div class="brand-badge">CRITERIA</div>
+            <a href="/" class="small-link">Reiniciar</a>
+        </div>
+
+        <div class="results-hero">
+            <h1>Tu mapa de afinidad política</h1>
+
+            <p>
+                CRITERIA comparó tus decisiones con perfiles políticos simulados.
+                Este resultado no recomienda por quién votar: te muestra coincidencias,
+                diferencias y posibles puntos ciegos.
+            </p>
+        </div>
+        <div class="contrast-card">
+    <h2>Contraste inicial vs. decisiones reales</h2>
+
+    <p>
+        <strong>Tu preferencia inicial:</strong> {{ initial_preference }}
+    </p>
+
+    <p>
+        <strong>Tu razón inicial:</strong> {{ initial_reason }}
+    </p>
+
+    <p>
+        <strong>Mayor afinidad según tus respuestas:</strong> {{ top_result }}
+    </p>
+
+    <p class="interpretation">
+        {{ contrast_message }}
+    </p>
+</div>
+
+        <div class="chat-box">
+            <img 
+    src="{{ url_for('static', filename='criteria_avatar.png') }}" 
+    alt="Avatar Criteria" 
+    class="mini-bot-avatar"
+>
+            <div class="bot-message">
+                Analicé tus respuestas. Este es el patrón general que encontré:
+            </div>
+        </div>
+
+        <div class="ai-box">
+            <h2>Análisis básico de VotoBot</h2>
+
+            <p>{{ ai_analysis.tendency }}</p>
+
+            <p>
+                <strong>Punto ciego posible:</strong>
+                {{ ai_analysis.risk }}
+            </p>
+
+            <div class="answer-distribution">
+                <div>
+                    <strong>A</strong>
+                    <span>{{ ai_analysis.counts.A }}</span>
+                </div>
+                <div>
+                    <strong>B</strong>
+                    <span>{{ ai_analysis.counts.B }}</span>
+                </div>
+                <div>
+                    <strong>C</strong>
+                    <span>{{ ai_analysis.counts.C }}</span>
+                </div>
+            </div>
+
+            <p class="source">
+                Este módulo usa una IA básica por reglas. No reemplaza análisis político profesional.
+            </p>
+        </div>
+
+        <h2 class="section-title">Ranking de afinidad</h2>
+        <div class="top-two-card">
+    <h2>Resultado principal</h2>
+
+    <p>
+        Tus dos mayores afinidades son:
+    </p>
+
+    <div class="top-two-grid">
+        <div>
+            <strong>1. {{ results[0].name }}</strong>
+            <span>{{ results[0].affinity }}%</span>
+        </div>
+
+        <div>
+            <strong>2. {{ results[1].name }}</strong>
+            <span>{{ results[1].affinity }}%</span>
+        </div>
+    </div>
+
+    <p class="source">
+        La diferencia entre ambos candidatos es de 
+        {{ (results[0].affinity - results[1].affinity) | round(2) }} puntos porcentuales.
+    </p>
+</div>
+
+        {% for result in results %}
+            <div class="result-card {% if loop.index == 1 %}winner-card{% endif %}">
+
+                {% if loop.index == 1 %}
+                    <div class="winner-badge">Mayor afinidad</div>
+                {% endif %}
+
+                <div class="result-header">
+
+    <div class="candidate-mini-profile">
+
+        <img 
+            src="{{ url_for('static', filename='candidates/' + result.photo) }}" 
+            alt="{{ result.name }}"
+            class="candidate-result-photo"
+            onerror="this.style.display='none'"
+        >
+
+        <div>
+            <span class="category-pill">{{ result.label }}</span>
+            <h2>{{ loop.index }}. {{ result.name }}</h2>
+            <p>{{ result.description }}</p>
+
+            <a href="{{ url_for('candidate_profile', slug=result.slug) }}" class="profile-link">
+                Ver perfil, coherencia y fuentes
+            </a>
+        </div>
+
+    </div>
+
+    <div class="score">
+        {{ result.affinity }}%
+    </div>
+
+</div>
+
+                <p class="interpretation">
+                    {{ result.interpretation }}
+                </p>
+
+                <p>
+                    Coincidiste en <strong>{{ result.matches }}</strong> de
+                    <strong>{{ result.total }}</strong> decisiones.
+                </p>
+
+                <details>
+                    <summary>Ver coincidencias</summary>
+
+                    {% if result.matched_details %}
+                        {% for item in result.matched_details %}
+                            <div class="detail-box match">
+                                <h4>{{ item.question_title }}</h4>
+                                <p><strong>Categoría:</strong> {{ item.category }}</p>
+                                <p><strong>Escenario:</strong> {{ item.question_text }}</p>
+                                <p><strong>Tu decisión:</strong> {{ item.user_answer }}</p>
+                                <p><strong>Perfil:</strong> {{ item.profile_answer }}</p>
+                                <p class="source">{{ item.source }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No hubo coincidencias con este perfil.</p>
+                    {% endif %}
+                </details>
+
+                <details>
+                    <summary>Ver diferencias</summary>
+
+                    {% if result.different_details %}
+                        {% for item in result.different_details %}
+                            <div class="detail-box difference">
+                                <h4>{{ item.question_title }}</h4>
+                                <p><strong>Categoría:</strong> {{ item.category }}</p>
+                                <p><strong>Escenario:</strong> {{ item.question_text }}</p>
+                                <p><strong>Tu decisión:</strong> {{ item.user_answer }}</p>
+                                <p><strong>Perfil:</strong> {{ item.profile_answer }}</p>
+                                <p class="source">{{ item.source }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No hubo diferencias con este perfil.</p>
+                    {% endif %}
+                </details>
+
+            </div>
+        {% endfor %}
+
+        <div class="final-note">
+            <h3>Qué falta para que esto sea más sólido</h3>
+            <p>
+                El siguiente paso es reemplazar las fuentes pendientes por enlaces verificables:
+                Congreso, Registraduría, DANE, ministerios, programas oficiales y documentos públicos.
+            </p>
+        </div>
+
+    </div>
+
+</body>
+</html>

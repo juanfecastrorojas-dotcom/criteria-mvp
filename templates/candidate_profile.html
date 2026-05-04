@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ candidate.name }} - CRITERIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<div class="bot-floating" onclick="nextMessage()">
+
+    <div class="bot-tooltip" id="botMessage">
+    {{ bot_message }}
+</div>
+
+    <img 
+        src="{{ url_for('static', filename='criteria_avatar.png') }}" 
+        alt="Avatar Criteria" 
+        class="criteria-avatar"
+    >
+
+</div>
+
+<script>
+const messages = [
+    "CRITERIA fue creada para ayudarte a tomar decisiones públicas con más información y menos ruido político.",
+    "No estás respondiendo una encuesta: estás tomando decisiones frente a dilemas públicos.",
+    "La afinidad real se mide mejor con decisiones que con discursos.",
+    "Un candidato no debe evaluarse solo por lo que promete, sino por lo que ha hecho o priorizado.",
+    "La transparencia no elimina el debate, pero mejora la calidad de la decisión."
+];
+
+function nextMessage() {
+    const random = Math.floor(Math.random() * messages.length);
+    document.getElementById("botMessage").innerText = messages[random];
+}
+</script>
+<body>
+
+    <div class="app-shell">
+
+        <div class="top-bar">
+            <div class="brand-badge">CRITERIA</div>
+            <a href="/results" class="small-link">Volver a resultados</a>
+        </div>
+
+        <div class="candidate-profile-card">
+
+            <div class="candidate-profile-header">
+
+                <img 
+                    src="{{ url_for('static', filename='candidates/' + candidate.photo) }}" 
+                    alt="{{ candidate.name }}"
+                    class="candidate-profile-photo"
+                    onerror="this.style.display='none'"
+                >
+
+                <div>
+                    <span class="category-pill">{{ candidate.label }}</span>
+                    <h1>{{ candidate.name }}</h1>
+                    <p>{{ candidate.short_profile }}</p>
+                </div>
+
+            </div>
+
+            <div class="profile-section">
+                <h2>Descripción general</h2>
+                <p>{{ candidate.description }}</p>
+            </div>
+
+            <div class="profile-grid">
+
+                <div class="profile-section">
+                    <h2>Hechos / logros registrados</h2>
+                    <ul>
+                        {% for item in candidate.achievements %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="profile-section">
+                    <h2>Alertas de riesgo</h2>
+                    <ul>
+                        {% for item in candidate.risks %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="profile-section">
+                <h2>Coherencia vs. discurso</h2>
+                <ul>
+                    {% for item in candidate.coherence %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="profile-section sources-section">
+                <h2>Fuentes simuladas del MVP</h2>
+
+                <p class="source">
+                    Estas fuentes son ficticias para demostrar el funcionamiento del MVP.
+                    En una versión real serían reemplazadas por enlaces oficiales, registros legislativos,
+                    informes presupuestales y documentos públicos verificables.
+                </p>
+
+                <ul>
+                    {% for item in candidate.sources %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <a href="/results" class="choice-button primary-choice center-button">
+                Volver a resultados
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

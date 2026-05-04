@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>CRITERIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<div class="bot-floating" onclick="nextMessage()">
+
+    <div class="bot-tooltip" id="botMessage">
+        {{ bot_message if bot_message else "CRITERIA fue creada para ayudarte a tomar decisiones públicas con más información, menos ruido político y mayor criterio." }}
+    </div>
+
+    <img 
+        src="{{ url_for('static', filename='criteria_avatar.png') }}" 
+        alt="Avatar Criteria" 
+        class="criteria-avatar"
+    >
+
+</div>
+
+<script>
+const messages = [
+    "CRITERIA fue creada para ayudarte a tomar decisiones públicas con más información y menos ruido político.",
+    "No estás respondiendo una encuesta: estás tomando decisiones frente a dilemas públicos.",
+    "La afinidad real se mide mejor con decisiones que con discursos.",
+    "Un candidato no debe evaluarse solo por lo que promete, sino por lo que ha hecho o priorizado.",
+    "La transparencia no elimina el debate, pero mejora la calidad de la decisión."
+];
+
+function nextMessage() {
+    const random = Math.floor(Math.random() * messages.length);
+    document.getElementById("botMessage").innerText = messages[random];
+}
+</script>
+<body>
+
+    <div class="hero-container">
+
+        <div class="hero-card">
+
+            <div class="brand-badge">
+                CRITERIA
+            </div>
+
+            <h1>CRITERIA</h1>
+
+            <p class="hero-text">
+                Una herramienta para analizar decisiones públicas sin sesgo político.
+            </p>
+
+            <p class="hero-text">
+                No te vamos a preguntar por ideologías ni por partidos. 
+                Te mostraremos situaciones públicas concretas y compararemos tus decisiones con perfiles políticos simulados.
+            </p>
+
+            <div class="bot-preview">
+                <strong>CRITERIA:</strong> Antes de empezar, necesito entender algo:
+            </div>
+
+            <form action="/start" method="POST" class="start-form">
+
+                <h2>¿Ya sabes por quién vas a votar?</h2>
+
+                <div class="radio-group">
+
+                    <label class="choice-button">
+                        <input type="radio" name="voter_status" value="si" required onclick="togglePreference(true)">
+                        Sí, ya tengo una preferencia
+                    </label>
+
+                    <label class="choice-button">
+                        <input type="radio" name="voter_status" value="no" required onclick="togglePreference(false)">
+                        No, quiero descubrir mi afinidad
+                    </label>
+
+                    <label class="choice-button">
+                        <input type="radio" name="voter_status" value="indeciso" required onclick="togglePreference(false)">
+                        Estoy indeciso
+                    </label>
+
+                </div>
+
+                <div id="preferenceBlock" style="display: none;">
+
+                    <label class="select-label">
+                        ¿Con qué perfil crees que tienes mayor afinidad?
+                    </label>
+
+                    <select name="initial_preference" id="initial_preference" class="select-input">
+                        <option value="">Selecciona una opción</option>
+                        <option value="Camila Ortega">Camila Ortega - Progresista</option>
+                        <option value="Valeria Mendoza">Valeria Mendoza - Centro izquierda</option>
+                        <option value="Martín Castillo">Martín Castillo - Centro pragmático</option>
+                        <option value="Alejandro Rivas">Alejandro Rivas - Centro derecha</option>
+                        <option value="Ricardo Salazar">Ricardo Salazar - Derecha / Orden institucional</option>
+                    </select>
+
+                    <label class="select-label">
+                        ¿Por qué crees que esa opción te representa?
+                    </label>
+
+                    <textarea 
+                        name="initial_reason" 
+                        id="initial_reason"
+                        class="textarea-input" 
+                        placeholder="Ejemplo: porque me importa más la seguridad, la educación, la estabilidad económica, etc."
+                        rows="4"></textarea>
+
+                </div>
+
+                <button type="submit" class="choice-button primary-choice">
+                    Empezar contraste
+                </button>
+
+            </form>
+
+            <p class="mini-note">
+                Este prototipo no recomienda por quién votar. Solo ayuda a comparar prioridades de decisión pública.
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+        function togglePreference(show) {
+            const block = document.getElementById("preferenceBlock");
+            const preference = document.getElementById("initial_preference");
+            const reason = document.getElementById("initial_reason");
+
+            if (show) {
+                block.style.display = "block";
+                preference.required = true;
+                reason.required = true;
+                preference.value = "";
+                reason.value = "";
+            } else {
+                block.style.display = "none";
+                preference.required = false;
+                reason.required = false;
+                preference.value = "No estoy seguro";
+                reason.value = "El usuario inició sin una preferencia definida.";
+            }
+        }
+    </script>
+
+</body>
+</html>
